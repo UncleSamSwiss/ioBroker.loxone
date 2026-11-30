@@ -1,6 +1,5 @@
 {
     "ackTimeoutMs": "Przekroczono limit czasu dla potwierdzeń z Miniservera",
-    "loxone adapter settings": "Ustawienia adaptera dla loxone",
     "miniserverHost": "Nazwa hosta/adres IP miniservera",
     "miniserverPassword": "Hasło miniservera",
     "miniserverPort": "Port miniserwera",

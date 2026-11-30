@@ -1,6 +1,5 @@
 {
     "ackTimeoutMs": "Тайм-аут для підтвердження від Miniserver",
-    "loxone adapter settings": "Налаштування адаптера для loxone",
     "miniserverHost": "Ім'я/IP хоста мінісервера",
     "miniserverPassword": "Пароль мінісервера",
     "miniserverPort": "Порт мінісервера",
