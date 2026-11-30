@@ -135,6 +135,7 @@
         "loglevel": "info",
         "tier": 3,
         "mode": "daemon",
+        "declareUsedResources": false,
         "type": "iot-systems",
         "compact": true,
         "connectionType": "local",
