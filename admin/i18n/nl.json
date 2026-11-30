@@ -1,6 +1,5 @@
 {
     "ackTimeoutMs": "Time-out voor bevestigingen van Miniserver",
-    "loxone adapter settings": "Adapterinstellingen voor loxone",
     "miniserverHost": "Hostnaam/IP van miniserver",
     "miniserverPassword": "Miniserver-wachtwoord",
     "miniserverPort": "Miniserver-poort",

@@ -1,6 +1,5 @@
 {
     "ackTimeoutMs": "迷你服务器确认超时",
-    "loxone adapter settings": "loxone的适配器设置",
     "miniserverHost": "小型服务器主机名/IP",
     "miniserverPassword": "迷你服务器密码",
     "miniserverPort": "小型服务器端口",
