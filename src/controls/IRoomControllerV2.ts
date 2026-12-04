@@ -82,6 +82,7 @@ export class IRoomControllerV2 extends ControlBase {
         );
         await this.createBooleanControlStateObjectAsync(control.name, uuid, control.states, 'openWindow', 'indicator');
         await this.createBooleanControlStateObjectAsync(control.name, uuid, control.states, 'useOutdoor', 'indicator');
+        await this.createSimpleControlStateObjectAsync(control.name, uuid, control.states, 'active', 'boolean', 'indicator');
 
         await this.createSimpleControlStateObjectAsync(
             control.name,
