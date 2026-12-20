@@ -318,6 +318,33 @@ Provided by EIB/KNX dimmers.
 - `on` (wo) writing any value to this state sets the dimmer to the last known position
 - `off` (wo) writing any value to this state disables the dimmer, sets position to 0 but remembers the last position
 
+### Energy Flow Monitor
+
+Provided by the Energy Flow Monitor ("Energieflussmonitor", type `EFM` in the structure file).
+
+Live values, pushed by the Miniserver (power in the unit configured in Loxone Config, usually kW):
+
+- `Ppwr` (ro) production power (>0 producing)
+- `Gpwr` (ro) grid power (>0 import, <0 export)
+- `Spwr` (ro) storage power (>0 discharging, <0 charging)
+- `Cpwr` (ro) consumption power; calculated by the adapter as `Ppwr + Gpwr + Spwr` because the Miniserver doesn't push it
+- `selfConsumption` (ro) self-consumed production power
+- `storageChargeFromProduction` (ro) storage charging power coming from own production
+- `totalSelfConsumption`, `totalStorageChargeFromProduction` (ro) the corresponding energy totals
+- `Pri`, `Pre` (ro) import and export price per kWh
+- `CO2` (ro) CO2 factor in kg/kWh
+- `actual0` ... `actualN` (ro) live value of each top-level node (meter); the state name shows the node title from Loxone Config
+
+Period values, requested from the Miniserver every 5 minutes (and when `refresh` is pressed):
+
+- `day.*`, `week.*`, `month.*`, `year.*`, `lifetime.*` (ro) `Import`, `Export`, `Production`, `Consumption`, `Charge` and `Discharge` of the respective period
+- `day.Income` (ro) the money saved today (in the currency of the Miniserver)
+- `nodes.<node-uuid>.<period>_total` / `<period>_totalNeg` (ro) the totals of each node (meter) for the respective period
+- `refresh` (wo) writing any value to this state requests the period values immediately
+
+Notes: the Miniserver returns `Charge`/`Discharge` with the values of `Export`/`Import` and `Income` with the same value for all periods except `day`; the adapter therefore takes `Charge`/`Discharge` from the storage node and only provides `day.Income`.
+The block outputs `Scd` (self consumption today) and `Co2d` (CO2 today) are not available through the API.
+
 ### Fronius
 
 Provided by energy monitor.
@@ -509,6 +536,11 @@ Provided by utility meters.
 - `total` (ro) the total value (number)
 - `total-formatted` (ro) if configured, the formatted total value of the state (using the "Unit" format from Loxone Config)
 - `reset` (wo) writing any value to this state resets the total value
+- `totalNeg` (ro) the total value in the negative direction (e.g. grid export, battery charging); only for bidirectional and storage meters
+- `totalNeg-formatted` (ro) if configured, the formatted negative total value
+- `totalDay`, `totalWeek`, `totalMonth`, `totalYear` (ro) the total value of the current day, week, month and year
+- `totalNegDay`, `totalNegWeek`, `totalNegMonth`, `totalNegYear` (ro) the same for the negative direction
+- `storage` (ro) the fill level of a storage meter
 
 ### Presence Detector
 
@@ -729,6 +761,8 @@ Native value from ioBroker &gt; Objects
 
 ### **WORK IN PROGRESS**
 
+- Added support for the Energy Flow Monitor (Energieflussmonitor, control type `EFM`), including calculated consumption power and period/node totals
+- Added the bidirectional/storage states (`totalNeg`, `storage`) and the period totals (`totalDay` etc.) of utility meters (Config 13.1+)
 - (@GermanBluefox) The port of the Miniserver (`native.port`) is no longer listed by js-controller 8 as a port used by the instance (`common.declareUsedResources: false`)
 
 ### 4.0.2 (2026-03-25)

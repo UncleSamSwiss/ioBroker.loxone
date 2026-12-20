@@ -105,6 +105,9 @@ export class Loxone extends utils.Adapter {
     private queueRunning = false;
 
     public readonly reportedMissingControls = new Set<string>();
+
+    /** Currency configured on the Miniserver (e.g. "CHF"), from the structure file. */
+    public currency?: string;
     private readonly reportedUnsupportedStateChanges = new Set<string>();
     private reconnectTimer?: ioBroker.Timeout;
     private connectionInProgress = false;
@@ -493,6 +496,7 @@ export class Loxone extends utils.Adapter {
         this.foundRooms = {};
         this.foundCats = {};
         this.operatingModes = data.operatingModes;
+        this.currency = data.msInfo?.currency;
         await this.loadGlobalStatesAsync(data.globalStates);
         await this.loadControlsAsync(data.controls);
         await this.loadEnumsAsync(data.rooms, 'enum.rooms', this.foundRooms, this.config.syncRooms);
@@ -943,6 +947,18 @@ export class Loxone extends utils.Adapter {
         this.log.debug(`Sending command ${uuid} ${action}`);
         this.incInfoState('info.messagesSent');
         this.socket.send(`jdev/sps/io/${uuid}/${action}`, 2);
+    }
+
+    /**
+     * Sends a command to the Loxone Miniserver and returns its response.
+     *
+     * @param uuid The UUID of the control.
+     * @param action The action to send, e.g. "get/day".
+     */
+    public async sendCommandAsync(uuid: string, action: string): Promise<unknown> {
+        this.log.debug(`Sending command ${uuid} ${action} (awaiting response)`);
+        this.incInfoState('info.messagesSent');
+        return await this.socket.send(`jdev/sps/io/${uuid}/${action}`, 2);
     }
 
     /**
