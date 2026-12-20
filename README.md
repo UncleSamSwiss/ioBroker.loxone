@@ -327,7 +327,7 @@ Live values, pushed by the Miniserver (power in the unit configured in Loxone Co
 - `Ppwr` (ro) production power (>0 producing)
 - `Gpwr` (ro) grid power (>0 import, <0 export)
 - `Spwr` (ro) storage power (>0 discharging, <0 charging)
-- `Cpwr` (ro) consumption power; calculated by the adapter as `Ppwr + Gpwr + Spwr` because the Miniserver doesn't push it
+- `Cpwr` (ro) consumption power; calculated by the adapter as `Ppwr + Gpwr + Spwr` because the Miniserver doesn't push it (updated once per update cycle, a fraction of a second after `Ppwr`, `Gpwr` or `Spwr` changed)
 - `selfConsumption` (ro) self-consumed production power
 - `storageChargeFromProduction` (ro) storage charging power coming from own production
 - `totalSelfConsumption`, `totalStorageChargeFromProduction` (ro) the corresponding energy totals
@@ -340,9 +340,10 @@ Period values, requested from the Miniserver every 5 minutes (and when `refresh`
 - `day.*`, `week.*`, `month.*`, `year.*`, `lifetime.*` (ro) `Import`, `Export`, `Production`, `Consumption`, `Charge` and `Discharge` of the respective period
 - `day.Income` (ro) the money saved today (in the currency of the Miniserver)
 - `nodes.<node-uuid>.<period>_total` / `<period>_totalNeg` (ro) the totals of each node (meter) for the respective period
-- `refresh` (wo) writing any value to this state requests the period values immediately
+- `refresh` (wo) writing any value to this state requests the period values immediately (if a request is already running, no second one is started)
 
-Notes: the Miniserver returns `Charge`/`Discharge` with the values of `Export`/`Import` and `Income` with the same value for all periods except `day`; the adapter therefore takes `Charge`/`Discharge` from the storage node and only provides `day.Income`.
+Notes: the Miniserver returns `Charge`/`Discharge` with the values of `Export`/`Import` and `Income` with the same value for all periods except `day`; the adapter therefore takes `Charge`/`Discharge` from the storage node (the sum of all storage nodes, if there are several) and only provides `day.Income`.
+If the Miniserver can't be reached, the period values keep their last value and a failing request is only logged as a warning once until it works again.
 The block outputs `Scd` (self consumption today) and `Co2d` (CO2 today) are not available through the API.
 
 ### Fronius

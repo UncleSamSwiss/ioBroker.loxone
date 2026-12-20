@@ -109,7 +109,8 @@ export class Meter extends ControlBase {
             );
         }
 
-        if ('totalFormatNeg' in control.details && control.states.totalNeg) {
+        const totalFormatNeg = control.details.totalFormatNeg;
+        if (typeof totalFormatNeg === 'string' && control.states?.totalNeg) {
             await this.updateStateObjectAsync(
                 `${uuid}.totalNeg-formatted`,
                 {
@@ -121,7 +122,7 @@ export class Meter extends ControlBase {
                 },
                 control.states.totalNeg,
                 async (name: string, value: any) => {
-                    await this.setFormattedStateAck(name, value, control.details.totalFormatNeg as string);
+                    await this.setFormattedStateAck(name, value, totalFormatNeg);
                 },
             );
         }
