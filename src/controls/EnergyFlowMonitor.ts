@@ -471,7 +471,14 @@ export class EnergyFlowMonitor extends ControlBase {
      */
     private async createComputedConsumptionAsync(uuid: string, control: Control, unit: string): Promise<void> {
         const parts = ['Ppwr', 'Gpwr', 'Spwr'];
-        if (!control.states || 'Cpwr' in control.states || !parts.every(p => p in control.states)) {
+        if (!control.states || 'Cpwr' in control.states) {
+            return;
+        }
+        const missing = parts.filter(p => !(p in control.states));
+        if (missing.length > 0) {
+            this.adapter.log.debug(
+                `EFM ${control.name}: Cpwr is not calculated, the Miniserver doesn't provide ${missing.join(', ')}`,
+            );
             return;
         }
         const id = `${uuid}.Cpwr`;
@@ -590,13 +597,14 @@ export class EnergyFlowMonitor extends ControlBase {
             }
             const name = key === 'total' ? 'Discharge' : 'Charge';
             const titles = this.storageNodes.map(n => `"${n.title || n.nodeType}"`).join(', ');
+            const source = this.storageNodes.length === 1 ? 'storage node' : 'storage nodes';
             await this.writeNumberAsync(
                 `${this.objectId}.${view}.${name}`,
                 {
                     name: `${this.controlName}: ${view} ${name}`,
                     role: 'value.energy',
                     unit: this.energyUnit,
-                    desc: `Taken from storage node(s) ${titles}`,
+                    desc: `Taken from ${source} ${titles}`,
                 },
                 round(sum),
             );
