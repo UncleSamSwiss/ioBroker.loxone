@@ -23,7 +23,43 @@ export class Meter extends ControlBase {
             native: { control },
         });
 
-        await this.loadOtherControlStatesAsync(control.name, uuid, control.states, ['actual', 'total']);
+        // states added with Config 13.1 (bidirectional and storage meters, period totals)
+        const extraTotals = [
+            'totalNeg',
+            'totalDay',
+            'totalWeek',
+            'totalMonth',
+            'totalYear',
+            'totalNegDay',
+            'totalNegWeek',
+            'totalNegMonth',
+            'totalNegYear',
+        ];
+        await this.loadOtherControlStatesAsync(control.name, uuid, control.states, [
+            'actual',
+            'total',
+            'storage',
+            ...extraTotals,
+        ]);
+
+        for (const name of extraTotals) {
+            await this.createSimpleControlStateObjectAsync(
+                control.name,
+                uuid,
+                control.states,
+                name,
+                'number',
+                name.startsWith('totalNeg') ? 'value.energy.produced' : 'value.energy.consumed',
+            );
+        }
+        await this.createSimpleControlStateObjectAsync(
+            control.name,
+            uuid,
+            control.states,
+            'storage',
+            'number',
+            'value.fill',
+        );
 
         await this.createSimpleControlStateObjectAsync(
             control.name,
@@ -69,6 +105,24 @@ export class Meter extends ControlBase {
                 control.states.actual,
                 async (name: string, value: any) => {
                     await this.setFormattedStateAck(name, value, control.details.actualFormat as string);
+                },
+            );
+        }
+
+        const totalFormatNeg = control.details.totalFormatNeg;
+        if (typeof totalFormatNeg === 'string' && control.states?.totalNeg) {
+            await this.updateStateObjectAsync(
+                `${uuid}.totalNeg-formatted`,
+                {
+                    name: `${control.name}: formatted negative total value`,
+                    read: true,
+                    write: false,
+                    type: 'string',
+                    role: 'text',
+                },
+                control.states.totalNeg,
+                async (name: string, value: any) => {
+                    await this.setFormattedStateAck(name, value, totalFormatNeg);
                 },
             );
         }

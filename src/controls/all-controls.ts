@@ -15,6 +15,7 @@ import { ColorPickerV2 } from './ColorPickerV2';
 import { Daytimer } from './Daytimer';
 import { Dimmer } from './Dimmer';
 import { EIBDimmer } from './EIBDimmer';
+import { EnergyFlowMonitor } from './EnergyFlowMonitor';
 import { Fronius } from './Fronius';
 import { Gate } from './Gate';
 import { Hourcounter } from './Hourcounter';
@@ -65,6 +66,9 @@ export const AllControls = {
     Daytimer,
     Dimmer,
     EIBDimmer,
+    EnergyFlowMonitor,
+    // the Miniserver reports the Energy Flow Monitor as type "EFM" (seen with Config 16/17)
+    EFM: EnergyFlowMonitor,
     Fronius,
     Gate,
     Hourcounter,
