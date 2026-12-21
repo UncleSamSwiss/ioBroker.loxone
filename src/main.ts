@@ -105,6 +105,14 @@ export class Loxone extends utils.Adapter {
     private queueRunning = false;
 
     public readonly reportedMissingControls = new Set<string>();
+
+    /** Currency configured on the Miniserver (e.g. "CHF"), from the structure file. */
+    public currency?: string;
+
+    /** Intervals that belong to the currently loaded structure file (see {@link setStructureInterval}). */
+    private readonly structureIntervals = new Set<ioBroker.Interval>();
+    private currentStructureGeneration = 0;
+
     private readonly reportedUnsupportedStateChanges = new Set<string>();
     private reconnectTimer?: ioBroker.Timeout;
     private connectionInProgress = false;
@@ -329,6 +337,8 @@ export class Loxone extends utils.Adapter {
      */
     private onUnload(callback: () => void): void {
         try {
+            // stop periodic tasks and make running ones notice that they are outdated
+            this.resetStructureScope();
             if (this.socket) {
                 this.socket.close();
                 delete this.socket;
@@ -489,10 +499,12 @@ export class Loxone extends utils.Adapter {
     }
 
     private async loadStructureFileAsync(data: StructureFile): Promise<void> {
+        this.resetStructureScope();
         this.stateEventHandlers = {};
         this.foundRooms = {};
         this.foundCats = {};
         this.operatingModes = data.operatingModes;
+        this.currency = data.msInfo?.currency;
         await this.loadGlobalStatesAsync(data.globalStates);
         await this.loadControlsAsync(data.controls);
         await this.loadEnumsAsync(data.rooms, 'enum.rooms', this.foundRooms, this.config.syncRooms);
@@ -943,6 +955,59 @@ export class Loxone extends utils.Adapter {
         this.log.debug(`Sending command ${uuid} ${action}`);
         this.incInfoState('info.messagesSent');
         this.socket.send(`jdev/sps/io/${uuid}/${action}`, 2);
+    }
+
+    /**
+     * Sends a command to the Loxone Miniserver and returns its response.
+     *
+     * The returned promise resolves with the parsed response (`{ LL: { control, value, Code } }`).
+     * It rejects if the socket isn't usable (rejects with a numeric support code or an `Error`)
+     * or if the Miniserver answers with an error code (rejects with the parsed response object);
+     * the rejection value is therefore usually *not* an `Error`.
+     *
+     * @param uuid The UUID of the control.
+     * @param action The action to send, e.g. "get/day".
+     */
+    public async sendCommandAsync(uuid: string, action: string): Promise<unknown> {
+        if (!this.socket) {
+            throw new Error('Not connected to the Miniserver');
+        }
+        this.log.debug(`Sending command ${uuid} ${action} (awaiting response)`);
+        this.incInfoState('info.messagesSent');
+        return await this.socket.send(`jdev/sps/io/${uuid}/${action}`, 2);
+    }
+
+    /**
+     * The generation of the currently loaded structure file.
+     * It changes whenever the structure file is (re)loaded and when the adapter unloads, so a
+     * long-running task can compare it with the value it started with to detect that it is outdated.
+     */
+    public get structureGeneration(): number {
+        return this.currentStructureGeneration;
+    }
+
+    /**
+     * Starts a periodic task that belongs to the currently loaded structure file.
+     * The interval is stopped automatically when the structure file is reloaded (e.g. after a
+     * reconnect, when a control may have been removed) or when the adapter unloads.
+     * The control that needs it has to register it again while it is loaded.
+     *
+     * @param callback The function to call periodically.
+     * @param intervalMs The interval in milliseconds.
+     */
+    public setStructureInterval(callback: () => void, intervalMs: number): void {
+        const interval = this.setInterval(callback, intervalMs);
+        if (interval) {
+            this.structureIntervals.add(interval);
+        }
+    }
+
+    private resetStructureScope(): void {
+        this.currentStructureGeneration++;
+        for (const interval of this.structureIntervals) {
+            this.clearInterval(interval);
+        }
+        this.structureIntervals.clear();
     }
 
     /**
