@@ -12,7 +12,7 @@
 
 **Tests:** ![Test and Release](https://github.com/UncleSamSwiss/ioBroker.loxone/workflows/Test%20and%20Release/badge.svg)
 
-## loxone adapter for ioBroker
+## Loxone adapter for ioBroker
 
 **_This adapter requires at least nodejs 20.x!_**
 
