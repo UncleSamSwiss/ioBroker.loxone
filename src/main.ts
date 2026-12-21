@@ -92,7 +92,7 @@ export class Loxone extends utils.Adapter {
     private uuid = '';
     private socket?: any;
     private existingObjects: Record<string, ioBroker.Object> = {};
-    private currentStateValues: Record<string, CurrentStateValue> = {};
+    private currentStateValues: Record<string, CurrentStateValue | undefined> = {};
     private operatingModes: OperatingModes = {};
     private foundRooms: Record<string, string[]> = {};
     private foundCats: Record<string, string[]> = {};
